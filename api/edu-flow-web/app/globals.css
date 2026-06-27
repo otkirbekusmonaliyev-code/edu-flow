@@ -1,0 +1,209 @@
+@import "tailwindcss";
+
+:root {
+  --background: #0a0e17;
+  --background-secondary: #10151f;
+  --background-card: #131a28;
+
+  --foreground: #e8edf5;
+  --foreground-muted: #8b96ab;
+  --foreground-dim: #5e6b82;
+
+  --accent-blue: #3b82f6;
+  --accent-blue-bright: #60a5fa;
+  --accent-aqua: #22d3ee;
+  --accent-green: #34d399;
+
+  --border-glow: rgba(59, 130, 246, 0.35);
+  --border-subtle: rgba(139, 150, 171, 0.12);
+
+  --shadow-glow-blue: 0 0 24px rgba(59, 130, 246, 0.28);
+  --shadow-glow-aqua: 0 0 24px rgba(34, 211, 238, 0.22);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  position: relative;
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  overflow-x: hidden;
+}
+
+/* ----------------------------------- */
+/* YULDUZLI OSMON FON (signature)      */
+/* ----------------------------------- */
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  background:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1px 1px at 28% 42%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(2px 2px at 45% 12%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(1px 1px at 62% 58%, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(1.5px 1.5px at 78% 28%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1px 1px at 88% 72%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(2px 2px at 8% 78%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(1px 1px at 35% 85%, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(1.5px 1.5px at 55% 92%, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(1px 1px at 95% 15%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1.5px 1.5px at 18% 62%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(1px 1px at 70% 8%, rgba(255, 255, 255, 0.45), transparent);
+  background-repeat: repeat;
+  background-size: 100% 100%;
+  animation: twinkle 6s ease-in-out infinite alternate;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse 900px 700px at 15% 15%, rgba(59, 130, 246, 0.1), transparent 60%),
+    radial-gradient(ellipse 800px 600px at 88% 85%, rgba(34, 211, 238, 0.09), transparent 60%),
+    radial-gradient(ellipse 700px 800px at 50% 50%, rgba(52, 211, 153, 0.04), transparent 70%);
+  pointer-events: none;
+}
+
+@keyframes twinkle {
+  0% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
+}
+
+/* ----------------------------------- */
+/* SCROLLBAR (dark, premium feel)      */
+/* ----------------------------------- */
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(59, 130, 246, 0.35);
+  border-radius: 8px;
+  border: 2px solid var(--background-secondary);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(59, 130, 246, 0.55);
+}
+
+/* ----------------------------------- */
+/* SHARED 3D / GLOW UTILITY CLASSES    */
+/* ----------------------------------- */
+
+.glass-card {
+  position: relative;
+  background: linear-gradient(
+    155deg,
+    rgba(19, 26, 40, 0.95),
+    rgba(16, 21, 31, 0.92)
+  );
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  backdrop-filter: blur(12px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 8px 24px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(255, 255, 255, 0.02);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.glass-card:hover {
+  border-color: var(--border-glow);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 12px 32px rgba(0, 0, 0, 0.5),
+    var(--shadow-glow-blue);
+  transform: translateY(-2px);
+}
+
+.glow-text-blue {
+  color: var(--accent-blue-bright);
+  text-shadow: 0 0 16px rgba(96, 165, 250, 0.5);
+}
+
+.glow-text-aqua {
+  color: var(--accent-aqua);
+  text-shadow: 0 0 16px rgba(34, 211, 238, 0.5);
+}
+
+.glow-text-green {
+  color: var(--accent-green);
+  text-shadow: 0 0 16px rgba(52, 211, 153, 0.5);
+}
+
+.glow-border {
+  border: 1px solid var(--border-glow);
+  box-shadow: var(--shadow-glow-blue);
+}
+
+.btn-glow {
+  position: relative;
+  background: linear-gradient(145deg, var(--accent-blue), #1d4ed8);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow:
+    0 2px 4px rgba(59, 130, 246, 0.3),
+    0 8px 20px rgba(59, 130, 246, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.btn-glow:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 4px 8px rgba(59, 130, 246, 0.35),
+    0 14px 28px rgba(59, 130, 246, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.btn-glow:active {
+  transform: translateY(0) scale(0.98);
+}
+
+a {
+  color: var(--accent-blue-bright);
+}
+
+::selection {
+  background: rgba(59, 130, 246, 0.35);
+  color: #ffffff;
+}
