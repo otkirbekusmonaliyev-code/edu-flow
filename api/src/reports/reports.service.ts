@@ -1,17 +1,12 @@
+// api/src/reports/reports.service.ts
 import { Injectable } from '@nestjs/common';
-
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class ReportsService {
-  constructor(
-    private prisma: PrismaService,
-  ) {}
+  constructor(private prisma: PrismaService) {}
 
-  async create(
-    dto: any,
-    data: any,
-  ) {
+  async create(dto: any, data: any) {
     return this.prisma.report.create({
       data: {
         ...dto,
@@ -30,22 +25,13 @@ export class ReportsService {
 
   async findOne(id: string) {
     return this.prisma.report.findUnique({
-      where: {
-        id,
-      },
+      where: { id },
     });
   }
 
   async generateIncomeReport() {
-    const payments =
-      await this.prisma.payment.findMany();
-
-    const total =
-      payments.reduce(
-        (sum, payment) =>
-          sum + payment.amount,
-        0,
-      );
+    const payments = await this.prisma.payment.findMany();
+    const total = payments.reduce((sum, payment) => sum + payment.amount, 0);
 
     return this.create(
       {
@@ -61,26 +47,12 @@ export class ReportsService {
   }
 
   async generateAttendanceReport() {
-    const attendances =
-      await this.prisma.attendance.findMany();
+    const attendances = await this.prisma.attendance.findMany();
 
-    const present =
-      attendances.filter(
-        (attendance) =>
-          attendance.status === 'PRESENT',
-      ).length;
-
-    const absent =
-      attendances.filter(
-        (attendance) =>
-          attendance.status === 'ABSENT',
-      ).length;
-
-    const late =
-      attendances.filter(
-        (attendance) =>
-          attendance.status === 'LATE',
-      ).length;
+    // ✅ status bo'yicha tekshirish
+    const present = attendances.filter((a) => a.status === 'PRESENT').length;
+    const absent = attendances.filter((a) => a.status === 'ABSENT').length;
+    const late = 0; // Hozircha late qo'llab-quvvatlanmaydi
 
     return this.create(
       {
@@ -97,19 +69,13 @@ export class ReportsService {
   }
 
   async generateDebtReport() {
-    const payments =
-      await this.prisma.payment.findMany({
-        include: {
-          student: true,
-        },
-      });
+    const payments = await this.prisma.payment.findMany({
+      include: {
+        student: true,
+      },
+    });
 
-    const totalDebt =
-      payments.reduce(
-        (sum, payment) =>
-          sum + payment.amount,
-        0,
-      );
+    const totalDebt = payments.reduce((sum, payment) => sum + payment.amount, 0);
 
     return this.create(
       {

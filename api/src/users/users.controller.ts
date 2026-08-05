@@ -1,40 +1,56 @@
-import { Controller, Get, Post, Body, Param, Query, Put } from '@nestjs/common';
+// api/src/users/users.controller.ts
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+  Request,
+} from '@nestjs/common';
 import { UsersService } from './users.service';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
-import { CurrentUser } from 'src/auth/decorators/current-user.decorator';
+import { JwtAuthGuard } from '../auth/guards/jwt.guard';
 
 @Controller('users')
+@UseGuards(JwtAuthGuard)
 export class UsersController {
-  constructor(private service: UsersService) {}
+  constructor(private readonly usersService: UsersService) {}
 
-  @Post()
-  create(@Body() dto: CreateUserDto) {
-    return this.service.create(dto);
+  @Get('me')
+  findMe(@Request() req: any) {
+    return this.usersService.findMe(req.user.id);
+  }
+
+  @Put('me')
+  updateMe(@Request() req: any, @Body() dto: any) {
+    return this.usersService.updateMe(req.user.id, dto);
+  }
+
+  @Post('change-password')
+  changePassword(@Request() req: any, @Body() dto: { currentPassword: string; newPassword: string }) {
+    return this.usersService.changePassword(req.user.id, dto);
   }
 
   @Get()
   findAll(@Query() query: any) {
-    return this.service.findAll(query);
-  }
-  
-  @Get('me')
-  getMe(@CurrentUser() user: any) {
-    return user;
+    return this.usersService.findAll(query);
   }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.service.findOne(id);
+    return this.usersService.findOne(id);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateUserDto) {
-    return this.service.update(id, dto);
+  update(@Param('id') id: string, @Body() dto: any) {
+    return this.usersService.update(id, dto);
   }
 
-  @Put(':id/delete')
-  remove(@Param('id') id: string) {
-    return this.service.remove(id);
+  @Put(':id/deactivate')
+  deactivate(@Param('id') id: string) {
+    return this.usersService.deactivate(id);
   }
 }

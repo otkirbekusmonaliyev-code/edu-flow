@@ -1,118 +1,67 @@
+// api/src/auth/auth.service.ts
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class AuthService {
   constructor(
     private prisma: PrismaService,
     private jwt: JwtService,
-  ) { }
+  ) {}
 
-  async register(data: {
-    email: string;
-    password: string;
-    firstName: string;
-    lastName: string;
-    phone: string;
-  }) {
-    const exists = await this.prisma.user.findUnique({
-      where: { email: data.email },
-    });
+  async login(data: { phone: string; password: string }) {
+    const normalizedPhone = data.phone.trim();
 
-    if (exists) {
-      throw new UnauthorizedException('Email already exists');
-    }
-
-    const hash = await bcrypt.hash(data.password, 10);
-
-    const user = await this.prisma.user.create({
-      data: {
-        email: data.email,
-        password: hash,
-        firstName: data.firstName,
-        lastName: data.lastName,
-        phone: data.phone,
-        role: 'STUDENT',
-      },
-    });
-
-    const tokens = this.generateTokens(user.id, user.email);
-
-    return {
-      user: {
-        id: user.id,
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        role: user.role,
-      },
-      ...tokens,
-    };
-  }
-
-  async login(data: { email: string; password: string }) {
     const user = await this.prisma.user.findUnique({
-      where: {
-        email: data.email,
-      },
+      where: { phone: normalizedPhone },
     });
 
     if (!user) {
-      throw new UnauthorizedException('User not found');
+      throw new UnauthorizedException({
+        message: "Bunday ma'lumotlar mavjud emas",
+      });
     }
 
-    const isPasswordValid = await bcrypt.compare(
-      data.password,
-      user.password,
-    );
+    if (!user.isActive) {
+      throw new UnauthorizedException({
+        message: 'Sizning hisobingiz faol emas',
+      });
+    }
+
+    const isPasswordValid = await bcrypt.compare(data.password, user.password);
 
     if (!isPasswordValid) {
-      throw new UnauthorizedException('Wrong password');
+      throw new UnauthorizedException({
+        message: "Bunday ma'lumotlar mavjud emas",
+      });
     }
 
-    const tokens = this.generateTokens(user.id, user.email);
+    const payload = {
+      sub: user.id,
+      id: user.id,
+      phone: user.phone,
+      role: user.role,
+      firstName: user.firstName,
+      lastName: user.lastName,
+    };
+
+    const accessToken = this.jwt.sign(payload);
 
     return {
+      success: true,
+      accessToken: accessToken,
+      token: accessToken,
       user: {
         id: user.id,
+        phone: user.phone,
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
         role: user.role,
+        isActive: user.isActive,
       },
-      ...tokens,
-    };
-  }
-
-  async refresh(user: any) {
-    return this.generateTokens(user.userId, user.email);
-  }
-
-  generateTokens(
-    userId: string,
-    email: string,
-  ) {
-    const payload = {
-      sub: userId,
-      email,
-    };
-
-    const accessToken =
-      this.jwt.sign(payload);
-
-    const refreshToken =
-      this.jwt.sign(payload, {
-        secret:
-          process.env.JWT_REFRESH_SECRET!,
-
-        expiresIn: '7d',
-      });
-
-    return {
-      accessToken,
-      refreshToken,
     };
   }
 }

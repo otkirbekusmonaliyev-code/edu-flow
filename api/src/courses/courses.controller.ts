@@ -1,34 +1,45 @@
-import { Controller, Get, Post, Body, Param, Query, Put, Delete } from '@nestjs/common';
+// api/src/courses/courses.controller.ts
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { CoursesService } from './courses.service';
-import { CreateCourseDto } from './dto/create-course.dto';
-import { UpdateCourseDto } from './dto/update-course.dto';
+import { JwtAuthGuard } from '../auth/guards/jwt.guard';
 
 @Controller('courses')
+@UseGuards(JwtAuthGuard)
 export class CoursesController {
-  constructor(private service: CoursesService) {}
-
-  @Post()
-  create(@Body() dto: CreateCourseDto) {
-    return this.service.create(dto);
-  }
+  constructor(private readonly coursesService: CoursesService) {}
 
   @Get()
   findAll(@Query() query: any) {
-    return this.service.findAll(query);
+    return this.coursesService.findAll(query);
   }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.service.findOne(id);
+    return this.coursesService.findOne(id);
+  }
+
+  @Post()
+  create(@Body() dto: any) {
+    return this.coursesService.create(dto);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateCourseDto) {
-    return this.service.update(id, dto);
+  update(@Param('id') id: string, @Body() dto: any) {
+    return this.coursesService.update(id, dto);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.service.remove(id);
+    return this.coursesService.remove(id);
   }
 }

@@ -1,34 +1,50 @@
-import { Controller, Get, Post, Body, Param, Query, Put } from '@nestjs/common';
+// api/src/teachers/teachers.controller.ts
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { TeachersService } from './teachers.service';
-import { CreateTeacherDto } from './dto/create-teacher.dto';
-import { UpdateTeacherDto } from './dto/update-teacher.dto';
+import { JwtAuthGuard } from '../auth/guards/jwt.guard';
 
 @Controller('teachers')
+@UseGuards(JwtAuthGuard)
 export class TeachersController {
-  constructor(private service: TeachersService) {}
-
-  @Post()
-  create(@Body() dto: CreateTeacherDto) {
-    return this.service.create(dto);
-  }
+  constructor(private readonly teachersService: TeachersService) {}
 
   @Get()
-  findAll(@Query() query: any) {
-    return this.service.findAll(query);
+  async findAll(@Query() query: any) {
+    return this.teachersService.findAll(query);
+  }
+
+  @Get('stats')
+  async getStats() {
+    return this.teachersService.getStats();
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.service.findOne(id);
+  async findOne(@Param('id') id: string) {
+    return this.teachersService.findOne(id);
+  }
+
+  @Post()
+  async create(@Body() dto: any) {
+    return this.teachersService.create(dto);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateTeacherDto) {
-    return this.service.update(id, dto);
+  async update(@Param('id') id: string, @Body() dto: any) {
+    return this.teachersService.update(id, dto);
   }
 
-  @Put(':id/delete')
-  remove(@Param('id') id: string) {
-    return this.service.remove(id);
+  @Delete(':id')
+  async remove(@Param('id') id: string) {
+    return this.teachersService.remove(id);
   }
 }

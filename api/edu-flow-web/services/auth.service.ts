@@ -1,63 +1,54 @@
-import { api } from '@/lib/api';
-
-type LoginApiResponse = {
-  success: boolean;
-  data: {
-    user: {
-      id: string;
-      email: string;
-      firstName: string;
-      lastName: string;
-      role: string;
-    };
-    accessToken: string;
-    refreshToken: string;
-  };
-};
-
-function setCookie(name: string, value: string, days: number) {
-  const expires = new Date();
-  expires.setTime(expires.getTime() + days * 24 * 60 * 60 * 1000);
-
-  document.cookie = `${name}=${value}; expires=${expires.toUTCString()}; path=/; SameSite=Lax`;
-}
-
-function deleteCookie(name: string) {
-  document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
-}
+// edu-flow-web/services/auth.service.ts
+import { api } from './api';
 
 export const authService = {
-  async login(email: string, password: string) {
-    const res = await api.post<LoginApiResponse>('/auth/login', {
-      email,
-      password,
-    });
+  async login(phone: string, password: string) {
+    try {
+      const response = await api.post('/auth/login', { phone, password });
+      const responseData = response.data?.data || response.data;
 
-    const { user, accessToken, refreshToken } = res.data.data;
+      const accessToken = responseData?.accessToken;
+      const user = responseData?.user;
 
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('accessToken', accessToken);
-      localStorage.setItem('refreshToken', refreshToken);
+      if (accessToken) {
+        // localStorage ga saqlash
+        localStorage.setItem('accessToken', accessToken);
+        localStorage.setItem('user', JSON.stringify(user));
 
-      setCookie('accessToken', accessToken, 1);
+        // ✅ Cookie ga saqlash (middleware tekshirishi uchun)
+        document.cookie = `accessToken=${accessToken}; path=/; max-age=604800; SameSite=Lax`;
+
+        return { accessToken, user };
+      }
+
+      throw new Error('Token olinmadi');
+    } catch (error: any) {
+      console.error('❌ Login error:', error);
+      throw error;
     }
-
-    return { user, accessToken, refreshToken };
   },
 
-  async me() {
-    const res = await api.get('/auth/me');
-    return res.data.data;
+  logout() {
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('user');
+    document.cookie = 'accessToken=; path=/; max-age=0';
+    window.location.href = '/auth/login';
   },
 
-  async logout() {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('accessToken');
-      localStorage.removeItem('refreshToken');
-
-      deleteCookie('accessToken');
+  getUser() {
+    try {
+      const user = localStorage.getItem('user');
+      return user ? JSON.parse(user) : null;
+    } catch {
+      return null;
     }
+  },
 
-    await api.post('/auth/logout');
+  getToken() {
+    return localStorage.getItem('accessToken');
+  },
+
+  isAuthenticated() {
+    return !!this.getToken();
   },
 };

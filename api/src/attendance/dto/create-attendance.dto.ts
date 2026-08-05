@@ -1,13 +1,25 @@
-import { IsEnum, IsString } from 'class-validator';
-import { AttendanceStatus } from '@prisma/client';
+// api/src/attendance/dto/create-attendance.dto.ts
+import { IsString, IsOptional, IsBoolean, IsDateString, IsUUID } from 'class-validator';
 
 export class CreateAttendanceDto {
-  @IsString()
-  lessonId: string;
-
-  @IsString()
+  @IsUUID()
   studentId: string;
 
-  @IsEnum(AttendanceStatus)
-  status: AttendanceStatus;
+  @IsUUID()
+  groupId: string;
+
+  @IsOptional()
+  @IsString()
+  note?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  present?: boolean;
+
+  @IsDateString()
+  date: string;
+
+  @IsOptional()
+  @IsUUID()
+  lessonId?: string;
 }

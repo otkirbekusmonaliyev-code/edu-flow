@@ -39,6 +39,7 @@
   "exclude": [
     "node_modules",
     "dist",
-    "C:/Users/Администратор/AppData/Roaming/Code/User/History"
+    "C:/Users/Администратор/AppData/Roaming/Code/User/History",
+    "**/.next"
   ]
 }

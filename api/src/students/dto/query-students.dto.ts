@@ -1,18 +1,13 @@
-import { IsOptional, IsInt, Min, IsString } from 'class-validator';
-import { Type } from 'class-transformer';
+import { IsOptional, IsString, IsNumberString } from 'class-validator';
 
 export class QueryStudentsDto {
   @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page?: number = 1;
+  @IsNumberString()
+  page?: number;
 
   @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  limit?: number = 10;
+  @IsNumberString()
+  limit?: number;
 
   @IsOptional()
   @IsString()

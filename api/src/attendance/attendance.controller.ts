@@ -1,47 +1,51 @@
+// api/src/attendance/attendance.controller.ts
 import {
+  Body,
   Controller,
   Get,
   Post,
-  Put,
-  Delete,
-  Body,
-  Param,
   Query,
+  Param,
+  UseGuards,
+  Request,
 } from '@nestjs/common';
-
 import { AttendanceService } from './attendance.service';
-import { CreateAttendanceDto } from './dto/create-attendance.dto';
-import { UpdateAttendanceDto } from './dto/update-attendance.dto';
+import { JwtAuthGuard } from '../auth/guards/jwt.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
 
 @Controller('attendance')
+@UseGuards(JwtAuthGuard, RolesGuard)
 export class AttendanceController {
-  constructor(private service: AttendanceService) {}
-
-  @Post()
-  create(@Body() dto: CreateAttendanceDto) {
-    return this.service.create(dto);
-  }
+  constructor(private readonly service: AttendanceService) {}
 
   @Get()
   findAll(@Query() query: any) {
     return this.service.findAll(query);
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.service.findOne(id);
-  }
-
-  @Put(':id')
-  update(
-    @Param('id') id: string,
-    @Body() dto: UpdateAttendanceDto,
+  // ✅ Yangi endpoint - GROUP + DATE
+  @Get('group/:groupId/date/:date')
+  findByGroupAndDate(
+    @Param('groupId') groupId: string,
+    @Param('date') date: string,
   ) {
-    return this.service.update(id, dto);
+    return this.service.findByGroupAndDate(groupId, date);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.service.remove(id);
+  @Get('groups/my')
+  @Roles('TEACHER', 'SUPER_ADMIN', 'ADMIN')
+  getTeacherGroups(@Request() req: any) {
+    return this.service.getTeacherGroups(req.user.id);
+  }
+
+  @Post('bulk')
+  bulkCreate(@Body() body: { records: any[] }) {
+    return this.service.bulkCreate(body.records);
+  }
+
+  @Get('stats')
+  getStats(@Query('groupId') groupId: string) {
+    return this.service.getStats(groupId);
   }
 }

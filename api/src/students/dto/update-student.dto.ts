@@ -1,8 +1,7 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { IsOptional, IsString, IsDateString } from 'class-validator';
-import { CreateStudentDto } from './create-student.dto';
+// api/src/students/dto/update-student.dto.ts
+import { IsOptional, IsString, IsUUID, IsDateString } from 'class-validator';
 
-export class UpdateStudentDto extends PartialType(CreateStudentDto) {
+export class UpdateStudentDto {
   @IsOptional()
   @IsString()
   firstName?: string;
@@ -24,6 +23,18 @@ export class UpdateStudentDto extends PartialType(CreateStudentDto) {
   birthDate?: string;
 
   @IsOptional()
-  @IsString()
+  @IsUUID()
   groupId?: string;
+
+  @IsOptional()
+  @IsString()
+  note?: string;
+
+  @IsOptional()
+  @IsDateString()
+  startDate?: string;
+
+  @IsOptional()
+  @IsDateString()
+  endDate?: string;
 }

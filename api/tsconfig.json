@@ -13,8 +13,6 @@
     "sourceMap": true,
     "outDir": "./dist",
 
-    "baseUrl": "./",
-
     "incremental": true,
     "skipLibCheck": true,
 
@@ -23,6 +21,22 @@
     "strictBindCallApply": false,
     "noFallthroughCasesInSwitch": false,
 
-    "types": ["node"]
-  }
+    "types": ["node"],
+
+    "baseUrl": "./"
+  },
+
+  "include": [
+    "src/**/*.ts",
+    "prisma/**/*.ts",
+    "scripts/**/*.ts"
+  ],
+
+  "exclude": [
+    "node_modules",
+    "dist",
+    "edu-flow-web",
+    "**/*.spec.ts",
+    "**/*.test.ts"
+  ]
 }

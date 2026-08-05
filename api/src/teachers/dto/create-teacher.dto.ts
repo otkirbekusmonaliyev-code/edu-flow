@@ -1,21 +1,32 @@
-import { IsString, IsNumber, IsOptional } from 'class-validator';
+// api/src/teachers/dto/create-teacher.dto.ts
+import { IsString, IsNotEmpty, IsOptional, IsNumber, Min, IsEmail } from 'class-validator';
 
 export class CreateTeacherDto {
   @IsString()
+  @IsNotEmpty()
   firstName: string;
 
   @IsString()
+  @IsNotEmpty()
   lastName: string;
 
   @IsString()
+  @IsNotEmpty()
   phone: string;
 
+  @IsEmail()
+  @IsOptional()
+  email?: string;
+
   @IsString()
-  speciality: string;
+  @IsOptional()  // ✅ optional qilindi
+  specialization?: string;
 
   @IsNumber()
-  salaryAmount: number;
+  @Min(0)
+  monthlySalary: number;
 
-  @IsOptional()
-  isActive?: boolean;
+  @IsString()
+  @IsNotEmpty()
+  password: string;
 }

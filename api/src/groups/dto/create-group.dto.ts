@@ -1,24 +1,34 @@
-import { IsString, IsOptional, IsDateString } from 'class-validator';
+// api/src/groups/dto/create-group.dto.ts
+import { IsNotEmpty, IsString, IsUUID, IsDateString, IsOptional, IsInt, Min } from 'class-validator';
 
 export class CreateGroupDto {
+  @IsNotEmpty()
   @IsString()
   name: string;
 
-  @IsOptional()
-  @IsString()
-  description?: string;
-
-  @IsString()
+  @IsNotEmpty()
+  @IsUUID()
   courseId: string;
 
-  @IsString()
+  @IsNotEmpty()
+  @IsUUID()
   teacherId: string;
 
-  @IsOptional()
+  @IsNotEmpty()
   @IsDateString()
-  startDate?: string;
+  startDate: string;
 
   @IsOptional()
   @IsDateString()
   endDate?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  maxStudents?: number = 20;
+
+  // ✅ Fillial (majburiy emas, keyin qo'shish uchun)
+  @IsOptional()
+  @IsString()
+  branch?: string;
 }

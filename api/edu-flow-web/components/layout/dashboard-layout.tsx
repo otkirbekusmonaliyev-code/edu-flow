@@ -4,28 +4,94 @@ import Sidebar from './sidebar';
 
 import Header from './header';
 
+interface DashboardLayoutProps {
+  children: React.ReactNode;
+}
+
+
 export default function DashboardLayout({
   children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex">
+}: DashboardLayoutProps) {
 
-      {/* SIDEBAR */}
+
+  return (
+
+    <div className="dashboard-shell">
+
+
       <Sidebar />
 
-      {/* MAIN AREA */}
-      <div className="flex-1 flex flex-col">
 
-        <Header />
+      <div className="dashboard-content">
 
-        <main className="p-6 bg-gray-50 min-h-screen">
+
+        <header />
+
+
+        <main className="dashboard-main">
+
           {children}
+
         </main>
+
 
       </div>
 
+
+      <style jsx>{`
+
+        .dashboard-shell {
+
+          min-height:100vh;
+
+          display:flex;
+
+          background:var(--background);
+
+        }
+
+
+
+        .dashboard-content {
+
+          flex:1;
+
+          min-width:0;
+
+          display:flex;
+
+          flex-direction:column;
+
+        }
+
+
+
+        .dashboard-main {
+
+          flex:1;
+
+          overflow:auto;
+
+        }
+
+
+
+        @media(max-width:900px){
+
+          .dashboard-shell {
+
+            display:block;
+
+          }
+
+        }
+
+
+      `}</style>
+
+
     </div>
+
   );
+
 }

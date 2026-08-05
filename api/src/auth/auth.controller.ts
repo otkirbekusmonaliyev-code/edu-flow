@@ -1,22 +1,21 @@
-import { Body, Controller, Post } from '@nestjs/common';
+// api/src/auth/auth.controller.ts
+import { Controller, Post, Get, Body, HttpCode, HttpStatus, UseGuards, Request } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { Public } from './decorators/public.decorator';
+import { JwtAuthGuard } from './guards/jwt.guard';
 
 @Controller('auth')
 export class AuthController {
-  constructor(
-    private readonly authService: AuthService,
-  ) { }
+  constructor(private readonly authService: AuthService) {}
 
   @Post('login')
-  @Public()
-  login(
-    @Body()
-    dto: {
-      email: string;
-      password: string;
-    },
-  ) {
-    return this.authService.login(dto);
+  @HttpCode(HttpStatus.OK)
+  async login(@Body() body: { phone: string; password: string }) {
+    return await this.authService.login(body);
   }
-} 
+
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  async getMe(@Request() req: any) {
+    return req.user;
+  }
+}

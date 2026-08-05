@@ -1,3 +1,4 @@
+// prisma/schema.prisma
 generator client {
   provider = "prisma-client-js"
 }
@@ -7,269 +8,16 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User {
-  id        String  @id @default(uuid())
-  email     String  @unique
-  password  String
-  firstName String
-  lastName  String
-  phone     String  @unique
-  role      Role
-  isActive  Boolean @default(true)
-
-  refreshToken String?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model Teacher {
-  id           String    @id @default(uuid())
-  firstName    String
-  lastName     String
-  phone        String    @unique
-  speciality   String
-  salaryAmount Float
-  isActive     Boolean   @default(true)
-  deletedAt    DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  groups       Group[]
-
-  @@index([phone])
-  @@index([isActive])
-}
-
-model Course {
-  id          String   @id @default(uuid())
-  name        String
-  description String
-  duration    Int
-  price       Float
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  groups      Group[]
-}
-
-model Group {
-  id          String    @id @default(uuid())
-  name        String
-  courseId    String
-  teacherId   String
-  startDate   DateTime
-  endDate     DateTime?
-  maxStudents Int       @default(20)
-  isActive    Boolean   @default(true)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  course      Course    @relation(fields: [courseId], references: [id])
-  teacher     Teacher   @relation(fields: [teacherId], references: [id])
-  lessons     Lesson[]
-  students    Student[]
-
-  @@index([teacherId])
-  @@index([courseId])
-  @@index([isActive])
-}
-
-model Student {
-  id          String        @id @default(uuid())
-  firstName   String
-  lastName    String
-  phone       String
-  parentPhone String
-  birthDate   DateTime
-  status      StudentStatus
-  note        String?
-  isActive    Boolean       @default(true)
-  deletedAt   DateTime?
-  groupId     String?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  attendances Attendance[]
-  payments    Payment[]
-  attempts    Attempt[]
-
-  group Group? @relation(fields: [groupId], references: [id])
-
-  attempts    Attempt[]
-
-  @@index([phone])
-  @@index([firstName])
-  @@index([lastName])
-  @@index([status])
-}
-
-model Lesson {
-  id          String       @id @default(uuid())
-  topic       String
-  description String?
-  date        DateTime
-  groupId     String
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  attendances Attendance[]
-  group       Group        @relation(fields: [groupId], references: [id])
-
-  @@index([groupId])
-}
-
-model Attendance {
-  id        String           @id @default(uuid())
-  studentId String
-  lessonId  String
-  status    AttendanceStatus
-  createdAt DateTime         @default(now())
-  updatedAt DateTime         @updatedAt
-  lesson    Lesson           @relation(fields: [lessonId], references: [id])
-  student   Student          @relation(fields: [studentId], references: [id])
-
-  @@unique([studentId, lessonId])
-  @@index([studentId])
-  @@index([lessonId])
-}
-
-model Payment {
-  id          String        @id @default(uuid())
-  studentId   String
-  amount      Float
-  paymentDate DateTime
-  method      PaymentMethod
-  paidBy      String?
-  comment     String?
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-  student     Student       @relation(fields: [studentId], references: [id])
-
-  @@index([studentId])
-  @@index([paymentDate])
-}
-
-model Report {
-  id String @id @default(uuid())
-
-  title String
-  type  ReportType
-
-  data Json
-
-  fromDate DateTime?
-  toDate   DateTime?
-
-  createdAt DateTime @default(now())
-}
-
-// --------------------
-// Tests (real project)
-// --------------------
-model Test {
-  id          String   @id @default(uuid())
-  courseId    String
-  groupId     String
-  teacherId   String
-  scheduledAt DateTime
-
-  questions Question[]
-  attempts  Attempt[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([teacherId])
-  @@index([groupId])
-  @@index([scheduledAt])
-}
-
-model Question {
-  id     String @id @default(uuid())
-  testId String
-  text   String
-
-  options Option[]
-  answers Answer[]
-
-  test Test @relation(fields: [testId], references: [id], onDelete: Cascade)
-
-  createdAt DateTime @default(now())
-
-  @@index([testId])
-}
-
-model Option {
-  id         String  @id @default(uuid())
-  questionId String
-  text       String
-  isCorrect  Boolean @default(false)
-
-  answers Answer[]
-
-  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
-
-  createdAt DateTime @default(now())
-
-  @@index([questionId])
-}
-
-model Attempt {
-  id        String @id @default(uuid())
-  testId    String
-  studentId String
-
-  startedAt  DateTime @default(now())
-  finishedAt DateTime?
-  score      Float @default(0)
-
-  answers Answer[]
-
-  test    Test    @relation(fields: [testId], references: [id], onDelete: Cascade)
-  student Student @relation(fields: [studentId], references: [id])
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@unique([testId, studentId])
-  @@index([studentId])
-  @@index([testId])
-}
-
-model Answer {
-  id         String @id @default(uuid())
-  attemptId  String
-  questionId String
-  optionId   String
-
-  attempt  Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
-  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
-  option   Option   @relation(fields: [optionId], references: [id])
-
-  createdAt DateTime @default(now())
-
-  @@index([attemptId])
-  @@index([questionId])
-}
+// ═══════════════════════════════════════════════════════════
+// ENUMS
+// ═══════════════════════════════════════════════════════════
 
 enum Role {
   SUPER_ADMIN
-  OWNER
   ADMIN
   TEACHER
   ACCOUNTANT
   STUDENT
-}
-
-enum StudentStatus {
-  ACTIVE
-  FROZEN
-  LEFT
-  GRADUATED
-}
-
-enum AttendanceStatus {
-  PRESENT
-  ABSENT
-  LATE
 }
 
 enum PaymentMethod {
@@ -279,39 +27,16 @@ enum PaymentMethod {
 }
 
 enum PaymentStatus {
-  PAID
   PENDING
-  FAILED
+  CONFIRMED
+  REJECTED
+  REFUNDED
 }
 
-enum LessonStatus {
-  PLANNED
-  COMPLETED
-  CANCELLED
-}
-
-enum GroupStatus {
-  PLANNED
-  COMPLETED
-  CANCELLED
-}
-
-enum CourseStatus {
-  PLANNED
-  COMPLETED
-  CANCELLED
-}
-
-enum TeacherStatus {
-  ACTIVE
-  FROZEN
-  LEFT
-}
-
-enum UserStatus {
-  ACTIVE
-  FROZEN
-  LEFT
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
 }
 
 enum ReportType {
@@ -320,4 +45,367 @@ enum ReportType {
   DEBTORS
   STUDENTS
   TEACHERS
+}
+
+enum PaymentConfirmStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+}
+
+// ═══════════════════════════════════════════════════════════
+// 1. USER
+// ═══════════════════════════════════════════════════════════
+
+model User {
+  id           String   @id @default(uuid())
+  email        String?  @unique
+  password     String
+  firstName    String
+  lastName     String
+  phone        String   @unique
+  role         Role     @default(STUDENT)
+  isActive     Boolean  @default(true)
+  refreshToken String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  student Student?
+  teacher Teacher?
+
+  @@map("users")
+}
+
+// ═══════════════════════════════════════════════════════════
+// 2. TEACHER
+// ═══════════════════════════════════════════════════════════
+
+model Teacher {
+  id             String   @id @default(uuid())
+  firstName      String
+  lastName       String
+  phone          String   @unique
+  specialization String
+  monthlySalary  Float?
+  userId         String   @unique
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  groups Group[]
+  tests  Test[]
+
+  @@map("teachers")
+}
+
+// ═══════════════════════════════════════════════════════════
+// 3. STUDENT
+// ═══════════════════════════════════════════════════════════
+
+model Student {
+  id          String   @id @default(uuid())
+  firstName   String
+  lastName    String
+  phone       String   @unique
+  parentPhone String?
+  birthDate   DateTime?
+  note        String?
+  isActive    Boolean  @default(true)
+  isFrozen    Boolean  @default(false)
+  frozenAt    DateTime?
+  deletedAt   DateTime?
+  groupId     String?
+  userId      String?  @unique
+  startDate   DateTime @default(now())
+  endDate     DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user   User?  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  group  Group? @relation(fields: [groupId], references: [id], onDelete: SetNull)
+
+  payments    Payment[]
+  attendances Attendance[]
+  attempts    Attempt[]
+
+  @@map("students")
+}
+
+// ═══════════════════════════════════════════════════════════
+// 4. COURSE
+// ═══════════════════════════════════════════════════════════
+
+model Course {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  price       Float?
+  duration    Int?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  groups Group[]
+  tests  Test[]
+
+  @@map("courses")
+}
+
+// ═══════════════════════════════════════════════════════════
+// 5. GROUP
+// ═══════════════════════════════════════════════════════════
+
+model Group {
+  id          String   @id @default(uuid())
+  name        String
+  courseId    String
+  teacherId   String?
+  maxStudents Int      @default(20)
+  startDate   DateTime
+  endDate     DateTime?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  course   Course   @relation(fields: [courseId], references: [id])
+  teacher  Teacher? @relation(fields: [teacherId], references: [id])
+
+  students    Student[]
+  tests       Test[]
+  attendances Attendance[]
+  lessons     Lesson[]
+
+  @@map("groups")
+}
+
+// ═══════════════════════════════════════════════════════════
+// 6. LESSON
+// ═══════════════════════════════════════════════════════════
+
+model Lesson {
+  id          String   @id @default(uuid())
+  topic       String
+  description String?
+  date        DateTime
+  groupId     String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@map("lessons")
+}
+
+// ═══════════════════════════════════════════════════════════
+// 7. PAYMENT
+// ═══════════════════════════════════════════════════════════
+
+model Payment {
+  id          String        @id @default(uuid())
+  studentId   String?       
+  amount      Float
+  type        PaymentType   @default(STUDENT_INCOME)  // ✅ QO'SHILDI
+  method      String        @default("CASH")
+  paymentDate DateTime      @default(now())
+  comment     String?
+  status      String        @default("PENDING")
+  confirmedAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  student Student? @relation(fields: [studentId], references: [id], onDelete: SetNull)
+
+  @@index([studentId])
+  @@index([status])
+  @@index([type])
+  @@map("payments")
+}
+
+enum PaymentType {
+  STUDENT_INCOME
+  TEACHER_EXPENSE
+  OTHER_EXPENSE
+}
+
+
+// ═══════════════════════════════════════════════════════════
+// 8. ATTENDANCE
+// ═══════════════════════════════════════════════════════════
+
+model Attendance {
+  id        String   @id @default(uuid())
+  studentId String
+  groupId   String
+  date      DateTime
+  status    String   @default("PRESENT")
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  group   Group   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, date])
+  @@map("attendances")
+}
+
+// ═══════════════════════════════════════════════════════════
+// 9. TEST
+// ═══════════════════════════════════════════════════════════
+
+model Test {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  courseId    String
+  groupId     String
+  teacherId   String?
+  scheduledAt DateTime
+  duration    Int      @default(60)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  course   Course   @relation(fields: [courseId], references: [id])
+  group    Group    @relation(fields: [groupId], references: [id])
+  teacher  Teacher? @relation(fields: [teacherId], references: [id])
+
+  questions Question[]
+  attempts  Attempt[]
+
+  @@map("tests")
+}
+
+// ═══════════════════════════════════════════════════════════
+// 10. QUESTION
+// ═══════════════════════════════════════════════════════════
+
+model Question {
+  id        String   @id @default(uuid())
+  testId    String
+  text      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  test Test @relation(fields: [testId], references: [id], onDelete: Cascade)
+
+  options Option[]
+  answers Answer[]
+
+  @@map("questions")
+}
+
+// ═══════════════════════════════════════════════════════════
+// 11. OPTION
+// ═══════════════════════════════════════════════════════════
+
+model Option {
+  id         String  @id @default(uuid())
+  questionId String
+  text       String
+  isCorrect  Boolean @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  answers Answer[]
+
+  @@map("options")
+}
+
+// ═══════════════════════════════════════════════════════════
+// 12. ATTEMPT
+// ═══════════════════════════════════════════════════════════
+
+model Attempt {
+  id         String   @id @default(uuid())
+  testId     String
+  studentId  String
+  startedAt  DateTime @default(now())
+  finishedAt DateTime?
+  score      Float    @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  test    Test    @relation(fields: [testId], references: [id], onDelete: Cascade)
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  answers Answer[]
+
+  @@unique([testId, studentId])
+  @@map("attempts")
+}
+
+// ═══════════════════════════════════════════════════════════
+// 13. ANSWER
+// ═══════════════════════════════════════════════════════════
+
+model Answer {
+  id         String @id @default(uuid())
+  attemptId  String
+  questionId String
+  optionId   String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  attempt  Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  option   Option   @relation(fields: [optionId], references: [id], onDelete: Cascade)
+
+  @@map("answers")
+}
+
+// ═══════════════════════════════════════════════════════════
+// 14. REPORT
+// ═══════════════════════════════════════════════════════════
+
+model Report {
+  id        String   @id @default(uuid())
+  title     String
+  type      ReportType
+  data      Json
+  fromDate  DateTime?
+  toDate    DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("reports")
+}
+
+// ═══════════════════════════════════════════════════════════
+// 15. ROLE PERMISSION
+// ═══════════════════════════════════════════════════════════
+
+model RolePermission {
+  id          String   @id @default(uuid())
+  role        String   @unique
+  label       String
+  description String
+  permissions Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("role_permissions")
+}
+
+// ═══════════════════════════════════════════════════════════
+// 16. SUBSCRIPTION PAYMENT
+// ═══════════════════════════════════════════════════════════
+
+model SubscriptionPayment {
+  id            String   @id @default(uuid())
+  amount        Float
+  currency      String   @default("UZS")
+  screenshotUrl String?
+  status        String   @default("PENDING")
+  confirmedAt   DateTime?
+  confirmedBy   String?
+  cycleStart    DateTime?
+  cycleEnd      DateTime?
+  note          String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("subscription_payments")
 }

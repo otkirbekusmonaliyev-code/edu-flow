@@ -4,7 +4,6 @@ import path from 'path';
 const nextConfig: NextConfig = {
   reactStrictMode: true,
 
-  // Workspace root'ni aniq ko'rsatamiz — noto'g'ri aniqlashning oldini olish uchun
   turbopack: {
     root: path.join(__dirname),
   },

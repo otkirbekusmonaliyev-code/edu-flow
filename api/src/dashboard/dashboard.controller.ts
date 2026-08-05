@@ -1,12 +1,15 @@
-import { Controller, Get } from '@nestjs/common';
+// api/src/dashboard/dashboard.controller.ts
+import { Controller, Get, UseGuards } from '@nestjs/common';
 import { DashboardService } from './dashboard.service';
+import { JwtAuthGuard } from '../auth/guards/jwt.guard';
 
 @Controller('dashboard')
+@UseGuards(JwtAuthGuard)
 export class DashboardController {
-  constructor(private readonly service: DashboardService) {}
+  constructor(private readonly dashboardService: DashboardService) {}
 
   @Get('stats')
   getStats() {
-    return this.service.getStats();
+    return this.dashboardService.getStats();
   }
 }
